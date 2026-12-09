@@ -3,6 +3,8 @@
 # -----------------------------------------------------------------------------
 *.ssmssqlproj
 *.ssmssln
+*.slnx
+*.sqlproj
 
 # -----------------------------------------------------------------------------
 # Arquivos de projeto SSDT / SQL Server Database Project (compatibilidade)
