@@ -1,0 +1,18 @@
+{
+    "lockVersion":  1,
+    "resolvedAt":  "2026-12-09",
+    "dependencies":  [
+                         {
+                             "id":  "ola-hallengren-maintenance-solution",
+                             "branch":  "main",
+                             "commit":  "2e384cf8e142fc4fa6fdcb70ed80ffb3210ffb6b",
+                             "resolvedAt":  "2026-12-09"
+                         },
+                         {
+                             "id":  "sp-whoisactive",
+                             "branch":  "master",
+                             "commit":  "40ac17b8e61a9ae8ead6410ec51c74a480636ea0",
+                             "resolvedAt":  "2026-12-09"
+                         }
+                     ]
+}

@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build">
+  <Sdk Name="Microsoft.Build.Sql" Version="2.3.0" />
+  <PropertyGroup>
+    <Name>mssql_performance_hardening</Name>
+    <DSP>Microsoft.Data.Tools.Schema.Sql.Sql150DatabaseSchemaProvider</DSP>
+    <ModelCollation>1033, CI</ModelCollation>
+    <ProjectGuid>76c050c0-e681-48a4-bec5-795593add084</ProjectGuid>
+  </PropertyGroup>
+  <ItemGroup>
+    <Build Remove="dbo\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Remove="dbo\**" />
+  </ItemGroup>
+</Project>

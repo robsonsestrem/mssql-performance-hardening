@@ -1,0 +1,96 @@
+{
+  "manifestVersion": 3,
+  "repository": "mssql-performance-hardening",
+  "lockFile": "manifest.lock.json",
+  "policy": {
+    "vendorThirdPartyCode": false,
+    "cacheDir": ".cache",
+    "requirePin": true,
+    "allowedRedistribution": ["permissive", "copyleft"],
+    "integrityWhenAvailable": true
+  },
+  "dependencies": [
+    {
+      "id": "ola-hallengren-maintenance-solution",
+      "name": "SQL Server Maintenance Solution",
+      "author": "Ola Hallengren",
+      "origin": "https://github.com/olahallengren/sql-server-maintenance-solution",
+      "branch": null,
+      "assets": [
+        "CommandExecute.sql",
+        "CommandLog.sql",
+        "IndexOptimize.sql",
+        "DatabaseIntegrityCheck.sql",
+        "SHA256SUMS.txt"
+      ],
+      "integrity": { "method": "sha256", "source": "SHA256SUMS.txt" },
+      "license": {
+        "spdx": "MIT",
+        "holder": "Ola Hallengren",
+        "redistribution": "permissive",
+        "evidence": "https://ola.hallengren.com/license.html"
+      },
+      "vendorized": false,
+      "deploy": { "target": "DBA_PerformanceHub", "mode": "idempotent", "order": 1 },
+      "usedBy": ["02-instance-configuration", "05-index-and-statistics", "08-operational-jobs"],
+      "notes": "A ordem em assets define a ordem de execucao. CommandExecute e dependencia dos demais. Atualizar os quatro juntos."
+    },
+    {
+      "id": "sp-whoisactive",
+      "name": "sp_WhoIsActive",
+      "author": "Adam Machanic",
+      "origin": "https://github.com/amachanic/sp_whoisactive",
+      "branch": null,
+      "assets": ["sp_WhoIsActive.sql"],
+      "integrity": { "method": "none", "source": null },
+      "license": {
+        "spdx": "GPL-3.0-only",
+        "holder": "Adam Machanic",
+        "redistribution": "copyleft",
+        "evidence": "https://github.com/amachanic/sp_whoisactive"
+      },
+      "vendorized": false,
+      "deploy": { "target": "master", "mode": "idempotent", "order": 2 },
+      "usedBy": ["00-assessment"],
+      "notes": "GPLv3. Nunca modificar dentro deste repositorio."
+    },
+    {
+      "id": "sp-indexanalysis",
+      "name": "sp_IndexAnalysis",
+      "author": "Jason Strate",
+      "origin": "https://github.com/wgbartley/sqlserver_indexanalysis",
+      "branch": null,
+      "assets": [],
+      "integrity": { "method": "none", "source": null },
+      "license": {
+        "spdx": "LicenseRef-Proprietary",
+        "holder": "Jason Strate",
+        "redistribution": "prohibited",
+        "evidence": "https://github.com/wgbartley/sqlserver_indexanalysis/blob/master/LICENSE.md"
+      },
+      "vendorized": false,
+      "deploy": { "target": "DBA_PerformanceHub", "mode": "manual", "order": null },
+      "usedBy": ["05-index-and-statistics"],
+      "notes": "Redistribuicao proibida, no todo ou em parte. Instalacao manual pelo operador."
+    },
+    {
+      "id": "sp-sqlskills-checkplancache",
+      "name": "sp_SQLskills_CheckPlanCache",
+      "author": "SQLskills",
+      "origin": "https://www.sqlskills.com/blogs/kimberly/plan-cache-adhoc-workloads-and-clearing-the-single-use-plan-cache-bloat/",
+      "branch": null,
+      "assets": [],
+      "integrity": { "method": "none", "source": null },
+      "license": {
+        "spdx": "LicenseRef-NonCommercial",
+        "holder": "SQLskills.com",
+        "redistribution": "non-commercial",
+        "evidence": "https://www.sqlskills.com/blogs/kimberly/plan-cache-adhoc-workloads-and-clearing-the-single-use-plan-cache-bloat/"
+      },
+      "vendorized": false,
+      "deploy": { "target": "DBA_PerformanceHub", "mode": "manual", "order": null },
+      "usedBy": ["06-plan-cache-diagnostics"],
+      "notes": "Republicacao apenas com copyright e credito, uso nao comercial. Instalacao manual."
+    }
+  ]
+}
