@@ -33,7 +33,7 @@ GO
    1. Parametros
    --------------------------------------------------------------------------- */
 
-DECLARE @DatabaseName  sysname        = 'TEST' -- N'DBA_PerformanceHub';
+DECLARE @DatabaseName  sysname        = N'DBA_PerformanceHub';
 DECLARE @Collation     sysname        = N'SQL_Latin1_General_CP1_CI_AS';
 
 DECLARE @DataSizeMB    int            = 512;      -- pre-alocacao inicial
@@ -58,8 +58,8 @@ DECLARE @Created       bit = 0;
    em Linux. Em ambiente com volume dedicado, sobrescreva aqui.
    --------------------------------------------------------------------------- */
 
-SET @DataPath = ISNULL(CAST(SERVERPROPERTY('InstanceDefaultDataPath') AS nvarchar(4000)), N'');
-SET @LogPath  = ISNULL(CAST(SERVERPROPERTY('InstanceDefaultLogPath')  AS nvarchar(4000)), @DataPath);
+SET @DataPath = ISNULL(CAST(SERVERPROPERTY('InstanceDefaultDataPath') AS nvarchar(4000)), N'');       -- 'G:\MSSQL-SERVER\'
+SET @LogPath  = ISNULL(CAST(SERVERPROPERTY('InstanceDefaultLogPath')  AS nvarchar(4000)), @DataPath); -- 'G:\MSSQL-SERVER\'
 
 IF @DataPath = N'' SET @DataPath = N'/var/opt/mssql/data';
 IF @LogPath  = N'' SET @LogPath  = @DataPath;
