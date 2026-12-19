@@ -55,6 +55,7 @@ SELECT * FROM tools.baseline_schema_version               -- deve retornar 1
 SELECT COUNT(*) FROM tools.metric_catalog                 -- 14 métricas
 SELECT COUNT(*) FROM tools.wait_type_exclusion            -- 24 waits excluídos
 SELECT * FROM tools.baseline_job_config                   -- config_id = 1
+```
 
 Se baseline-schema.sql falhar com 51003, existe versão de schema divergente: migração necessária antes de continuar.
 
