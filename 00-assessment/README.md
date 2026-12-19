@@ -59,7 +59,9 @@ SELECT * FROM tools.baseline_job_config                   -- config_id = 1
 
 Se baseline-schema.sql falhar com 51003, existe versão de schema divergente: migração necessária antes de continuar.
 
-🔁 Primeira captura (manual)
+---
+
+## 🔁 Primeira captura (manual)
 
 Janela pareada de 30 minutos. Waits e I/O são cumulativos desde o restart, então exigem duas leituras com subtração — uma leitura isolada não serve.
 
@@ -67,95 +69,113 @@ Atenção: a procedure usa WAITFOR DELAY e fica bloqueada durante toda a janela.
 
 Captura pontual, sem janela (use só quando contador não importa):
 
-🛠 Captura agendada (SQL Server Agent)
+---
 
-Dois jobs são criados por agent-jobs.sql:
+## 🛠 Captura agendada (SQL Server Agent)
 
-Job	Agenda	Ação
-DBA - Baseline - Captura	diária 02:00	tools.usp_baseline_job_capture
-DBA - Baseline - Retencao	domingo 03:00	tools.usp_purge_baseline @dry_run = 0
+Dois jobs são criados por `agent-jobs.sql`:
 
-Os parâmetros de captura ficam na tabela de configuração — não edite o job step:
+| Job | Agenda | Ação |
+|---|---|---|
+| DBA - Baseline - Captura | diária 02:00 | `tools.usp_baseline_job_capture` |
+| DBA - Baseline - Retencao | domingo 03:00 | `tools.usp_purge_baseline @dry_run = 0` |
 
-Pausar sem apagar o job:
+> **Nota:** Os parâmetros de captura ficam na tabela de configuração — não edite o job step.
 
-O job recusa execução (erro 51030) se já existir janela aberta nas últimas 24 horas.
+- **Pausar sem apagar o job:** *(ação a documentar)*
+- O job recusa execução (**erro 51030**) se já existir janela aberta nas últimas 24 horas.
 
-📊 Comparação — o passo de cada fase
+---
 
-Cada fase recebe apenas as métricas que altera, conforme tools.metric_catalog.relevant_phases.
+## 📊 Comparação — o passo de cada fase
 
-Sequência por fase:
+Cada fase recebe apenas as métricas que altera, conforme `tools.metric_catalog.relevant_phases`.
 
-1. Capturar @purpose = 'BASE' antes da mudança.
+**Sequência por fase:**
+
+1. Capturar `@purpose = 'BASE'` antes da mudança.
 2. Aplicar a mudança da fase.
-3. Capturar @purpose = 'POST' depois.
+3. Capturar `@purpose = 'POST'` depois.
 4. Comparar os dois conjuntos.
 
-Regras aplicadas automaticamente:
+**Regras aplicadas automaticamente:**
 
-• Medidor (tamanho, VLF, fragmentação, parâmetro): valor contra valor.
-• Contador (wait, I/O, leitura de índice): taxa por segundo, calculada dentro de cada janela e só então comparada.
-• Conjunto não selado, inválido, de outra instância ou fora de ordem → erro, sem gravar evidência.
-• Restart entre as capturas → contador marcado INCONCLUSIVO, nunca MELHOROU.
-• Sem janela pareada → erro 51016. @allow_since_restart = 1 aceita média desde o restart, mas o resultado vem marcado como confundido.
+- **Medidor** (tamanho, VLF, fragmentação, parâmetro): valor contra valor.
+- **Contador** (wait, I/O, leitura de índice): taxa por segundo, calculada dentro de cada janela e só então comparada.
+- Conjunto não selado, inválido, de outra instância ou fora de ordem → **erro**, sem gravar evidência.
+- Restart entre as capturas → contador marcado **INCONCLUSIVO**, nunca **MELHOROU**.
+- Sem janela pareada → **erro 51016**. `@allow_since_restart = 1` aceita média desde o restart, mas o resultado vem marcado como confundido.
 
-Vereditos:
+**Vereditos:**
 
-Veredito	Significado
-MELHOROU	Variação na direção desejada, acima da tolerância
-PIOROU	Variação contrária, acima da tolerância
-ALTERADO	Mudou, mas a métrica é neutra (sem direção)
-SEM_MUDANCA	Dentro da tolerância ou sem variação
-INCONCLUSIVO	Restart, contador reiniciado, dado ausente ou taxa confundida
+| Veredito | Significado |
+|---|---|
+| MELHOROU | Variação na direção desejada, acima da tolerância |
+| PIOROU | Variação contrária, acima da tolerância |
+| ALTERADO | Mudou, mas a métrica é neutra (sem direção) |
+| SEM_MUDANCA | Dentro da tolerância ou sem variação |
+| INCONCLUSIVO | Restart, contador reiniciado, dado ausente ou taxa confundida |
 
-📄 Evidência
+---
+
+## 📄 Evidência
 
 Retorna: contexto da instância, resumo por veredito, regressões, integridade da coleta e próximo passo.
 
-• tools.baseline_comparison é a evidência persistida e sobrevive à purga do dado bruto.
-• PDFs, imagens e planilhas de validação vão para docs/evidence/. Nunca código.
+- `tools.baseline_comparison` é a evidência persistida e sobrevive à purga do dado bruto.
+- PDFs, imagens e planilhas de validação vão para `docs/evidence/`. **Nunca código.**
 
-🧹 Retenção
+---
 
-Política em tools.baseline_job_config:
+## 🧹 Retenção
 
-Dado	Prazo
-Detalhe (índices, estatísticas, waits, I/O, tempdb, storage)	90 dias
-Etapas e erros de coleta	180 dias
-Comparações (evidência)	730 dias
-Conjuntos e janelas	730 dias
+Política em `tools.baseline_job_config`:
 
-Sempre simular antes:
+| Dado | Prazo |
+|---|---|
+| Detalhe (índices, estatísticas, waits, I/O, tempdb, storage) | 90 dias |
+| Etapas e erros de coleta | 180 dias |
+| Comparações (evidência) | 730 dias |
+| Conjuntos e janelas | 730 dias |
 
-🔍 Diagnóstico rápido
+> **Sempre simular antes:** *(comando a documentar)*
+
+---
+
+## 🔍 Diagnóstico rápido
 
 O que foi aplicado, o que falhou e o que foi ignorado:
 
-Status de etapa: OK, FALHA, IGNORADO (recurso ausente na versão), PENDENTE (collector não publicado). Uma etapa com falha não interrompe as demais.
+**Status de etapa:** `OK`, `FALHA`, `IGNORADO` (recurso ausente na versão), `PENDENTE` (collector não publicado). Uma etapa com falha não interrompe as demais.
 
-Códigos de erro:
+**Códigos de erro:**
 
-Código	Causa
-51000	Script executado fora de DBA_PerformanceHub
-51001 / 51002	Schema tools ou logs ausente (fase 01)
-51003	Versão de schema do baseline divergente
-51010 – 51017	Conjuntos não comparáveis (instância, selo, validade, ordem, janela)
-51020	snapshot_set_id inexistente
-51030	Janela de captura já em andamento
-51040	sp_WhoIsActive ausente na instância
-51050	comparison_run_id inexistente
-51060	Job de baseline em execução
+| Código | Causa |
+|---|---|
+| 51000 | Script executado fora de `DBA_PerformanceHub` |
+| 51001 / 51002 | Schema `tools` ou logs ausente (fase 01) |
+| 51003 | Versão de schema do baseline divergente |
+| 51010 – 51017 | Conjuntos não comparáveis (instância, selo, validade, ordem, janela) |
+| 51020 | `snapshot_set_id` inexistente |
+| 51030 | Janela de captura já em andamento |
+| 51040 | `sp_WhoIsActive` ausente na instância |
+| 51050 | `comparison_run_id` inexistente |
+| 51060 | Job de baseline em execução |
 
-Consultas interativas, sem persistência: live/running-plans.sql, live/cached-plans.sql, live/sp_WhoIsActive.sql.
+> **Consultas interativas, sem persistência:** `live/running-plans.sql`, `live/cached-plans.sql`, `live/sp_WhoIsActive.sql`.
 
-⚠️ Limites conhecidos
+---
 
-• Restart invalida taxa. Waits e I/O zeram no start do serviço. Se a fase alterar max server memory ou max degree of parallelism, o restart é esperado — capture BASE e POST como conjuntos, não como janela, e trate o contador como INCONCLUSIVO.
-• volume_stats pode falhar no Linux. A coluna volume_status registra FALHA em vez de deixar NULL ambíguo.
-• IFI no Linux é read-only na prática. instance_inventory.instant_file_init captura o valor real antes de a fase 02 tentar configurar.
-• index-inventory custa proporcional ao número de índices. Em base com dezenas de milhares de índices, meça o tempo uma vez antes de confiar na janela de 30 minutos.
-• index-inventory e statistics-inventory ignoram bases de sistema por padrão (@include_system_db = 0).
+## ⚠️ Limites conhecidos
+
+- **Restart invalida taxa.** Waits e I/O zeram no start do serviço. Se a fase alterar `max server memory` ou `max degree of parallelism`, o restart é esperado — capture BASE e POST como conjuntos, não como janela, e trate o contador como **INCONCLUSIVO**.
+- **`volume_stats` pode falhar no Linux.** A coluna `volume_status` registra `FALHA` em vez de deixar `NULL` ambíguo.
+- **IFI no Linux é read-only na prática.** `instance_inventory.instant_file_init` captura o valor real antes de a fase 02 tentar configurar.
+- **`index-inventory` custa proporcional ao número de índices.** Em base com dezenas de milhares de índices, meça o tempo uma vez antes de confiar na janela de 30 minutos.
+- **`index-inventory` e `statistics-inventory` ignoram bases de sistema por padrão** (`@include_system_db = 0`).
+
+---
+
 
 
 
